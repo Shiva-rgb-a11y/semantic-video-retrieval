@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from time import perf_counter
 
+from evidence import handoff_scores, verify, vivid_areas
 from regions import REGIONS, regions, interaction_scores
 import cv2
 import numpy as np
@@ -78,6 +79,7 @@ def build(args):
         vectors.append(model.encode_image(x, normalize=True).cpu().numpy())
         batch.clear()
 
+    colors = []
     geometry, positions, global_rows, local_rows = [], [], [], []
     def encode(view):
         batch.append(preprocess(Image.fromarray(cv2.cvtColor(view, cv2.COLOR_BGR2RGB))))
@@ -100,6 +102,7 @@ def build(args):
         for t, frame, crop in samples(path):
             ids.append(path.stem)
             times.append(t)
+            colors.append(vivid_areas(frame))
             offset = len(global_rows) + len(local_rows)
             global_rows.extend([offset, offset + 1])
             encode(frame)
@@ -120,7 +123,8 @@ def build(args):
     if positions:
         local[tuple(np.asarray(positions).T)] = embeddings[local_rows]
     print("Regional views", len(positions))
-    np.savez(file, ids=ids, times=times, features=features, local=local, geometry=geometry, model=MODEL, weights=URL)
+    np.savez(file, ids=ids, times=times, features=features, local=local,
+             geometry=geometry, colors=colors, model=MODEL, weights=URL)
     print(json.dumps(dict(device=DEVICE, frames=len(ids), bytes=file.stat().st_size,
                           index_seconds=perf_counter() - start)))
 
@@ -176,6 +180,8 @@ def search(args):
         ids, times, features = data["ids"], data["times"], data["features"]
         local = data.get("local")
         geometry = data.get("geometry")
+        colors = data.get("colors")
+    views = features if local is None else np.concatenate((features, local), axis=1)
     model, _ = load_model()
     tokenize = open_clip.get_tokenizer(MODEL)
 
@@ -193,16 +199,25 @@ def search(args):
         return smooth(scores, ids) if args.smooth else scores
 
     rank("a street")
-    answers, elapsed, rankings = [], [], []
+    answers, elapsed, rankings, audit = [], [], [], []
     for query in queries:
         start = perf_counter()
         scores = ordered_scores(query["text"], ids, rank) if args.temporal else rank(query["text"])
+        scores = handoff_scores(query["text"], scores, ids, views, encode)
         i = int(scores.argmax())
-        answers.append(dict(id=query["id"], status="FOUND", video_id=str(ids[i]),
-                            time_s=round(float(times[i]), 6), score=float(scores[i])))
+        check = verify(query["text"], scores, ids, views, colors, encode)
+        candidate = dict(id=query["id"], status="FOUND", video_id=str(ids[i]),
+                         time_s=round(float(times[i]), 6), score=float(scores[i]))
+        audit.append({**candidate, **check})
+        if check["reasons"]:
+            answers.append({"id": query["id"], "status": "NOT_FOUND"})
+        else:
+            answers.append(candidate)
         elapsed.append(1000 * (perf_counter() - start))
         if getattr(args, "rankings", None):
             rankings.append(scores)
+    if getattr(args, "audit", None):
+        args.audit.write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
     if rankings:
         np.savez(args.rankings, ids=ids, times=times, scores=rankings)
     print("Warm ms per query", elapsed)
@@ -215,6 +230,10 @@ def sheet(args):
     canvas = Image.new("RGB", (800, 498 * len(answers)), "#102030")
     draw = ImageDraw.Draw(canvas)
     for i, item in enumerate(answers):
+        if item["status"] == "NOT_FOUND":
+            draw.text((16, 498*i + 210), f"{item['id']}    /    NOT_FOUND",
+                      font=ImageFont.load_default(size=32), fill="#ffce83")
+            continue
         name, t = item["video_id"], item["time_s"]
         cap = cv2.VideoCapture(str(args.videos / f"{name}.mp4"))
         cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
@@ -240,6 +259,7 @@ if __name__ == "__main__":
         command = commands.add_parser(name)
         command.set_defaults(run=fn)
         if name == "search":
+            command.add_argument("--audit", type=Path)
             command.add_argument("--rankings", type=Path)
             command.add_argument("--crop-weight", type=float, default=0.55)
             command.add_argument("--temporal", action=argparse.BooleanOptionalAction, default=True)

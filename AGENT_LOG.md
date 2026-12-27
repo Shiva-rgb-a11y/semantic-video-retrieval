@@ -13,3 +13,11 @@
 **Check.** Codex inspected the original frames around the bent pose, the reaching motion and the chair rise. The first ranker chose an upright person for Q11. The revised foreground proposals retained a stationary subject in a synthetic test. The four-clip replay matched the frozen JSON.
 
 **Decision.** Keep regional scoring for supported interactions and retain the baseline for ordinary scene and object queries. Document the extra indexing cost and the limits of the hand-designed cues.
+
+## Checkpoint 3
+
+**Instruction.** Preserve the four-clip baseline before changes, then reject unsupported requests and evaluate separately on reserved queries.
+
+**Check.** Codex inspected the baseline winners and nearby original frames. The gym cyclist outscored several true positives despite the missing bike. For Q19 the baseline showed separated hands. The revised frame shows contact across the table. Repeated search reproduced the same 20 results.
+
+**Decision.** Use cross-clip concept support and explicit bright-color checks alongside the low-score guard. Keep the handoff correction separate in the analysis. Report the nine calibration and eleven reserved queries separately.

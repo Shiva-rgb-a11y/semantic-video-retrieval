@@ -1,0 +1,22 @@
+{
+  "Q01": ["reserved", true, "Rows of indoor waiting seats."],
+  "Q02": ["calibration", true, "White coach crossing the parking lot."],
+  "Q03": ["calibration", true, "Rider visible between parked cars."],
+  "Q04": ["calibration", true, "Seated person at the pink bench near the window."],
+  "Q05": ["reserved", true, "Leftward walk after the foreground crossings. A distant bus remains."],
+  "Q06": ["calibration", true, "Camouflage pack on rear black bench."],
+  "Q07": ["calibration", true, "Small red hydrant on grass near left edge."],
+  "Q08": ["reserved", true, "Silver dispensers by the bleachers."],
+  "Q09": ["reserved", true, "Orange packets near the front edge of the table."],
+  "Q10": ["reserved", true, "Red top left of the first chair."],
+  "Q11": ["reserved", true, "Bent over floor bag. Hair and shoes clearer in adjacent frames."],
+  "Q12": ["reserved", true, "Arm extended toward drinks."],
+  "Q13": ["reserved", true, "Seller rises between sitting and standing."],
+  "Q14": ["calibration", false, "Gym floor with pedestrians. Cyclist is outdoors in another clip."],
+  "Q15": ["calibration", true, "Small sign on narrow pole by pale left wall."],
+  "Q16": ["calibration", false, "Parking lot has a white coach. No bright yellow school bus observed."],
+  "Q17": ["reserved", true, "Light handbag beside seated person on black bench."],
+  "Q18": ["reserved", false, "Locker hallway with people but no bright yellow motorcycle helmet observed."],
+  "Q19": ["calibration", true, "At 19.5 s hands are apart. At 51.5 s the customer and seller reach across the table."],
+  "Q20": ["reserved", false, "Pink bench visible. No bicycle observed in the room."]
+}

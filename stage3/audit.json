@@ -1,0 +1,243 @@
+[
+  {
+    "id": "Q01",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 38.0,
+    "score": 0.3008493185043335,
+    "gaps": {
+      "benches": 0.0
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q02",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 20.0,
+    "score": 0.32950231432914734,
+    "gaps": {
+      "bus": 0.0,
+      "parking lot": 0.0
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q03",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 34.5,
+    "score": 0.3034709692001343,
+    "gaps": {},
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q04",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 31.0,
+    "score": 0.24757421016693115,
+    "gaps": {},
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q05",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 54.5,
+    "score": 0.2892504036426544,
+    "gaps": {},
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q06",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 31.0,
+    "score": 0.2569591999053955,
+    "gaps": {
+      "backpack": 0.0035783052444458008
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q07",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 40.0,
+    "score": 0.29303446412086487,
+    "gaps": {
+      "hydrant": 0.0,
+      "parking lot": 0.0
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q08",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 56.5,
+    "score": 0.29886355996131897,
+    "gaps": {
+      "dispensers": 0.01210351288318634
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q09",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 56.5,
+    "score": 0.31849148869514465,
+    "gaps": {
+      "packets": 0.0
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q10",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 5.5,
+    "score": 0.48168957233428955,
+    "gaps": {
+      "chairs": 0.0
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q11",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 33.0,
+    "score": 0.33842629194259644,
+    "gaps": {},
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q12",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 43.5,
+    "score": 0.537108302116394,
+    "gaps": {},
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q13",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 9.5,
+    "score": 0.5673782229423523,
+    "gaps": {},
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q14",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 53.0,
+    "score": 0.3076915442943573,
+    "gaps": {
+      "cyclist": 0.056886643171310425,
+      "gym": 0.0
+    },
+    "areas": {},
+    "reasons": [
+      "stronger evidence elsewhere for cyclist"
+    ]
+  },
+  {
+    "id": "Q15",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 40.0,
+    "score": 0.28368932008743286,
+    "gaps": {
+      "sign": 0.009409546852111816,
+      "waiting room": 0.0
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q16",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 35.0,
+    "score": 0.28252363204956055,
+    "gaps": {
+      "bus": 0.0
+    },
+    "areas": {
+      "yellow": 0.0
+    },
+    "reasons": [
+      "no vivid yellow patch"
+    ]
+  },
+  {
+    "id": "Q17",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 31.0,
+    "score": 0.25217217206954956,
+    "gaps": {
+      "handbag": 0.0
+    },
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q18",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 7.5,
+    "score": 0.2844506800174713,
+    "gaps": {},
+    "areas": {
+      "yellow": 0.0
+    },
+    "reasons": [
+      "no vivid yellow patch"
+    ]
+  },
+  {
+    "id": "Q19",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 51.5,
+    "score": 0.2719082236289978,
+    "gaps": {},
+    "areas": {},
+    "reasons": []
+  },
+  {
+    "id": "Q20",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 40.0,
+    "score": 0.2880985140800476,
+    "gaps": {
+      "bicycle": 0.06223544478416443,
+      "waiting room": 0.0
+    },
+    "areas": {},
+    "reasons": [
+      "stronger evidence elsewhere for bicycle"
+    ]
+  }
+]
