@@ -1,0 +1,11 @@
+*.mp4
+*.avi
+*.mov
+*.pt
+*.bin
+*.npz
+*.env*
+videos/
+index/
+.venv/
+__pycache__/
