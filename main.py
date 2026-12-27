@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from time import perf_counter
 
+from regions import REGIONS, regions, interaction_scores
 import cv2
 import numpy as np
 import open_clip
@@ -77,21 +78,49 @@ def build(args):
         vectors.append(model.encode_image(x, normalize=True).cpu().numpy())
         batch.clear()
 
+    geometry, positions, global_rows, local_rows = [], [], [], []
+    def encode(view):
+        batch.append(preprocess(Image.fromarray(cv2.cvtColor(view, cv2.COLOR_BGR2RGB))))
+        if len(batch) == 16:
+            flush()
+
+    def add_regions(block):
+        for views in regions(block):
+            row = np.zeros((REGIONS, 5), dtype=np.float32)
+            for j, (view, meta) in enumerate(views):
+                positions.append((len(geometry), j))
+                row[j] = meta
+                local_rows.append(len(global_rows) + len(local_rows))
+                encode(view)
+            geometry.append(row)
+        block.clear()
+
     for path in paths:
+        block = []
         for t, frame, crop in samples(path):
             ids.append(path.stem)
             times.append(t)
-            for view in (frame, crop):
-                batch.append(preprocess(Image.fromarray(cv2.cvtColor(view, cv2.COLOR_BGR2RGB))))
-            if len(batch) >= 16:
-                flush()
+            offset = len(global_rows) + len(local_rows)
+            global_rows.extend([offset, offset + 1])
+            encode(frame)
+            encode(crop)
+            block.append(cv2.resize(frame, (640, 360), interpolation=cv2.INTER_AREA))
+            if len(block) == 60:
+                add_regions(block)
+        if block:
+            add_regions(block)
         print(path.stem, ids.count(path.stem), flush=True)
     if batch:
         flush()
     args.out.mkdir(parents=True, exist_ok=True)
     file = args.out / "frames.npz"
-    features = np.concatenate(vectors).reshape(len(ids), 2, -1)
-    np.savez(file, ids=ids, times=times, features=features, model=MODEL, weights=URL)
+    embeddings = np.concatenate(vectors)
+    features = embeddings[global_rows].reshape(len(ids), 2, -1)
+    local = np.zeros((len(ids), REGIONS, features.shape[-1]), dtype=np.float32)
+    if positions:
+        local[tuple(np.asarray(positions).T)] = embeddings[local_rows]
+    print("Regional views", len(positions))
+    np.savez(file, ids=ids, times=times, features=features, local=local, geometry=geometry, model=MODEL, weights=URL)
     print(json.dumps(dict(device=DEVICE, frames=len(ids), bytes=file.stat().st_size,
                           index_seconds=perf_counter() - start)))
 
@@ -145,18 +174,26 @@ def search(args):
         if data["model"] != MODEL or data["weights"] != URL:
             raise ValueError("Model mismatch, rebuild the index")
         ids, times, features = data["ids"], data["times"], data["features"]
+        local = data.get("local")
+        geometry = data.get("geometry")
     model, _ = load_model()
     tokenize = open_clip.get_tokenizer(MODEL)
 
+    def encode(text):
+        tokens = tokenize([text]).to(DEVICE)
+        return model.encode_text(tokens, normalize=True).cpu().numpy()[0]
+
     def rank(text):
-        tokens = tokenize([prompt(text)]).to(DEVICE)
-        vector = model.encode_text(tokens, normalize=True).cpu().numpy()[0]
+        vector = encode(prompt(text))
         full, detail = (features @ vector).T
         scores = full + args.crop_weight * np.maximum(detail - full, 0)
+        regional = interaction_scores(text, local, geometry, ids, vector, encode, full, scores)
+        if regional is not None:
+            return regional
         return smooth(scores, ids) if args.smooth else scores
 
     rank("a street")
-    answers, elapsed = [], []
+    answers, elapsed, rankings = [], [], []
     for query in queries:
         start = perf_counter()
         scores = ordered_scores(query["text"], ids, rank) if args.temporal else rank(query["text"])
@@ -164,6 +201,10 @@ def search(args):
         answers.append(dict(id=query["id"], status="FOUND", video_id=str(ids[i]),
                             time_s=round(float(times[i]), 6), score=float(scores[i])))
         elapsed.append(1000 * (perf_counter() - start))
+        if getattr(args, "rankings", None):
+            rankings.append(scores)
+    if rankings:
+        np.savez(args.rankings, ids=ids, times=times, scores=rankings)
     print("Warm ms per query", elapsed)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
@@ -199,6 +240,7 @@ if __name__ == "__main__":
         command = commands.add_parser(name)
         command.set_defaults(run=fn)
         if name == "search":
+            command.add_argument("--rankings", type=Path)
             command.add_argument("--crop-weight", type=float, default=0.55)
             command.add_argument("--temporal", action=argparse.BooleanOptionalAction, default=True)
             command.add_argument("--smooth", action=argparse.BooleanOptionalAction, default=True)
