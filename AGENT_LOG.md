@@ -21,3 +21,9 @@
 **Check.** Codex inspected the baseline winners and nearby original frames. The gym cyclist outscored several true positives despite the missing bike. For Q19 the baseline showed separated hands. The revised frame shows contact across the table. Repeated search reproduced the same 20 results.
 
 **Decision.** Use cross-clip concept support and explicit bright-color checks alongside the low-score guard. Keep the handoff correction separate in the analysis. Report the nine calibration and eleven reserved queries separately.
+
+## Checkpoint 4
+
+**Instruction.** Preserve the previous predictions, diagnose order errors and benchmark repeated search without dropping verification.
+
+**Check and decision.** Codex proposed and retained prompt embedding caching after checking exact parity across all 24 answers. Encoder calls fell from 220 to 52. The report includes the first-pass and cold numbers because repeated prompts exaggerate the gain for new requests. Reviewing V2 28.5 s and V1 3 s also exposed the two errors analyzed in the [report](stage4/REPORT.md).

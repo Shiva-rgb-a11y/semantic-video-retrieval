@@ -1,6 +1,6 @@
 # Semantic video retrieval
 
-Checkpoint 3 ranks moments across four silent videos and returns NOT_FOUND when the evidence check fails. [20 answers](answers.json) · [Contact sheet](contact.jpg) · [Rejection experiment](stage3/REPORT.md) · [All comparisons](stage3/comparison.csv) · [Frozen outputs](stage3/baseline.json)
+Checkpoint 4 searches silent MP4s by natural language. Each answer is a single video ID, time in seconds and ranking score, or just an ID and NOT_FOUND. [24 public answers](answers.json) · [Contact sheet](contact.jpg) · [Performance and failures](stage4/REPORT.md)
 
 ## Reproduce
 
@@ -25,25 +25,23 @@ Supply all four original MP4s together in videos/ or pass their directory direct
 * Score every frame with **F + 0.55 × max(0, C − F)**, where F and C are cosine similarities of the normalized text embedding with the full frame and motion crop. A more informative crop can raise the ranking while retaining scene context. This is a similarity score, not a probability. Average three neighboring scores within each clip, replicating endpoints. For "after", average the target score with the mean of the best strictly earlier scores for each reference in that clip. For "before", look strictly later. If all clips have one sample, use the target alone. The best candidate goes through the evidence checks. Ties favor the earliest indexed frame.
 * Exact search scales linearly in the number of samples and uses about 4 KiB per sample for vectors. CPU is the fallback when CUDA is unavailable.
 
-## Checkpoint 3
+## Temporal search and repeated queries
 
-Rebuild the index to include vivid color measurements. Older indexes cannot apply the color check. The full search requires only the index, CLIP weights and queries. Rejected results contain just id and status. The sheet marks these rows without showing a false match. To record candidate diagnostics and reproduce the supplied evaluation, run the following after indexing.
+A leading before/after clause is moved behind the requested event. For a return to standing after bending, the model checks previous regional evidence and upward flow within the same video. The [report](stage4/REPORT.md) gives the timing windows. For other before/after queries the earlier or later peaks described above are used. Person interactions use [foreground scoring](regions.py). A [verification step](evidence.py) checks ranking strength, clip consistency and explicit vivid colors.
 
-```sh
-python main.py search --index index --queries queries.json --out answers.json --audit stage3/audit.json
-python evaluate_stage3.py
-```
-
-The evaluator uses the supplied four one-minute clips and [manual review](stage3/review.json) for comparison only. To repeat the frozen search, save main.py and regions.py from [Stage 2](https://github.com/Shiva-rgb-a11y/semantic-video-retrieval/tree/9a03cb33e49e31edbe44490584d32cc67ae4638c) in ../frozen2/ and run from this root.
+For new data, replace the video directory, rebuild the index and supply a JSON list of objects with id and text. No edits are needed. Keep one search process alive for repeated passes to benefit from caching. The cache is local to one invocation. Use these optional commands to reproduce the CPU comparison after indexing. Each runs one warm-up and three timed passes in the same process.
 
 ```sh
-python ../frozen2/main.py index --videos videos --out baseline-index
-python ../frozen2/main.py search --index baseline-index --queries queries.json --out stage3/baseline.json
+python main.py search --index index --queries queries.json --out stage4/uncached.json --cache-size 0 --benchmark stage4/baseline.json
+python main.py search --index index --queries queries.json --out answers.json --benchmark stage4/final.json
+python -m unittest -v
 ```
+
+The snapshot tests compare the bundled public outputs with their benchmark files. Write custom answers to another filename to keep those fixtures intact. Historical evaluation scripts expect their own checkpoint files. Use the matching snapshot for each experiment.
 
 ## Earlier checkpoints
 
-[Stage 2 report](stage2/REPORT.md) · [Stage 2 reproduction instructions and original comparison tools](https://github.com/Shiva-rgb-a11y/semantic-video-retrieval/tree/9a03cb33e49e31edbe44490584d32cc67ae4638c) · [Stage 1](https://github.com/Shiva-rgb-a11y/semantic-video-retrieval/tree/89aefe7bdf7f0541ec4f44cfb00c7f336793a197)
+[Stage 3](https://github.com/Shiva-rgb-a11y/semantic-video-retrieval/tree/bc85324ee07ab8b1d07b2ff007eb5b50ee52d5c7) · [Stage 2](https://github.com/Shiva-rgb-a11y/semantic-video-retrieval/tree/9a03cb33e49e31edbe44490584d32cc67ae4638c) · [Stage 1](https://github.com/Shiva-rgb-a11y/semantic-video-retrieval/tree/89aefe7bdf7f0541ec4f44cfb00c7f336793a197)
 
 ## Attribution
 

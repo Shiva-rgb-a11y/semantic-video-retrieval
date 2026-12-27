@@ -59,6 +59,9 @@ def interaction_scores(text, local, geometry, ids, vector, encode, full, base):
         subject = re.split(r"\b(?:standing|sitting|walking|running)\b", text[:spatial.start()])[0]
         subject = re.sub(r"^(find|show)( me)?\s+", "", subject.strip())
         side = 1 - x if spatial[1] == "left" else x
+        if "pedestrian" in subject:
+            subject = re.sub(r",?\s+visible$", "", subject)
+            subject = "a surveillance photo of " + subject
         score = local @ encode(subject) + .5 * full[:, None] + .08 * side
     elif bend:
         # Remove clothing modifiers to give the pose and its object equal weight.
